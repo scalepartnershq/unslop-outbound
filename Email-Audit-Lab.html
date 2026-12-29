@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNSLOP Outbound - Offline Cold Email Audit Lab</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "IBM Plex Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #FFFFFF; color: #111111; line-height: 1.5; padding: 36px 24px;
+  font-variant-numeric: tabular-nums;
+}
+.wrap { max-width: 960px; margin: 0 auto; }
+header { border-bottom: 2px solid #111111; padding-bottom: 16px; margin-bottom: 24px; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; }
+h1 { font-size: 32px; font-weight: 900; letter-spacing: -0.03em; }
+.dot { display:inline-block; width:10px; height:10px; background:#DC2626; margin-left:3px; }
+.sub { font-size: 14px; color: #555555; margin-top: 4px; }
+.grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 28px; }
+@media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+label { display:block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+textarea {
+  width: 100%; min-height: 300px; padding: 14px; border: 2px solid #111111;
+  font-family: inherit; font-size: 15px; line-height: 1.5; resize: vertical;
+}
+.btns { margin-top: 12px; display:flex; gap:10px; }
+button {
+  background: #111111; color: #FFFFFF; border: 2px solid #111111; padding: 10px 18px;
+  font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer;
+}
+button.sec { background: #FFFFFF; color: #111111; }
+.panel { border: 2px solid #111111; padding: 20px; }
+.verdict { font-size: 26px; font-weight: 900; letter-spacing: -0.02em; padding-bottom: 12px; border-bottom: 1px solid #E2E2E2; margin-bottom: 14px; }
+.pass { color: #1238C8; }
+.fail { color: #DC2626; }
+.stat { display:flex; justify-content:space-between; padding: 7px 0; border-bottom: 1px solid #EEEEEE; font-size: 14px; }
+.flags { margin-top: 14px; font-size: 13.5px; }
+.flag-item { padding: 6px 0; border-bottom: 1px solid #F0F0F0; color: #B91C1C; }
+.ok-item { color: #1238C8; font-weight: 600; padding-top: 6px; }
+footer { margin-top: 28px; border-top: 1px solid #D4D4D4; padding-top: 12px; font-size: 12.5px; color: #666666; display:flex; justify-content:space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>UNSLOP OUTBOUND<span class="dot"></span></h1>
+      <div class="sub">Offline Cold Email Audit Lab (Zero tracking, runs 100% in your browser)</div>
+    </div>
+    <div style="font-size:12px;font-weight:700;">SALES-DESK v1</div>
+  </header>
+  <div class="grid">
+    <div>
+      <label for="draft">Paste your Touch 1 cold email draft</label>
+      <textarea id="draft" placeholder="Paste your cold email here..."></textarea>
+      <div class="btns">
+        <button id="run">Run Audit</button>
+        <button class="sec" id="loadBad">Load AI Slop Sample</button>
+        <button class="sec" id="loadGood">Load Operator Sample</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div id="verdict" class="verdict">READY TO AUDIT</div>
+      <div class="stat"><span>Word count (target &lt;= 65)</span><strong id="wc">0</strong></div>
+      <div class="stat"><span>Links detected (target 0)</span><strong id="links">0</strong></div>
+      <div class="stat"><span>Em / En dashes (target 0)</span><strong id="dashes">0</strong></div>
+      <div class="stat"><span>AI buzzwords / tells</span><strong id="tells">0</strong></div>
+      <div class="flags" id="flags"></div>
+    </div>
+  </div>
+  <footer>
+    <span>Alexander Ford (@alexanderfordx) / Scale Partners Inc</span>
+    <span>thescalepartners.ai</span>
+  </footer>
+</div>
+<script>
+const BANNED_WORDS = ["delve","tapestry","landscape","leverage","streamline","robust","seamless","seamlessly","elevate","unlock","realm","comprehensive","meticulous","synergy","supercharge","game-changer","bespoke","agentic","hyper-personalized","cutting-edge","revolutionary"];
+const BANNED_PHRASES = ["quick one","quick question","hope this finds you well","hope your week is","i came across your profile","i noticed that","i was impressed by","i wanted to reach out","reaching out","just checking in","circling back","touching base","following up on my previous email","i'd love to connect","pick your brain","tailored solutions","in today's competitive landscape","in today's fast-paced","are you open to a quick chat","would you be opposed to","let me know your thoughts","looking forward to hearing from you","best regards","ai transformation","just bumping","thoughts?","quick 15-minute","quick 15 min","calendly","it's not","here's what nobody tells you","tailored upon discovery","impressive growth"];
+const draftEl = document.getElementById("draft");
+function audit() {
+  const txt = draftEl.value.trim();
+  const words = txt ? txt.split(/\s+/).length : 0;
+  const links = (txt.match(/https?:\/\/|www\.|calendly\.com/gi) || []).length;
+  const dashes = (txt.match(/[\u2013\u2014]/g) || []).length;
+  const lower = txt.toLowerCase();
+  const found = [];
+  for (const w of BANNED_WORDS) {
+    if (new RegExp("\\b" + w.replace("-","\\-") + "\\b", "i").test(lower)) found.push("Banned word: " + w);
+  }
+  for (const p of BANNED_PHRASES) {
+    if (lower.includes(p)) found.push("AI SDR tell: \"" + p + "\"");
+  }
+  if (/^\s*(?:subject:\s*)?re:/im.test(txt)) found.push("\"Re:\" subject prefix (fine on a real reply thread, never fake one on Touch 1)");
+  if (/\bai\b/i.test(lower)) found.push("Mentions \"AI\" directly (sell boring outcomes instead)");
+  if (words > 65) found.push("Too long (" + words + " words; cap Touch 1 at 65)");
+  if (links > 0) found.push("Contains link in Touch 1 (remove links to protect inbox placement)");
+  if (dashes > 0) found.push("Contains em/en dash (remove all em and en dashes)");
+  document.getElementById("wc").textContent = words;
+  document.getElementById("links").textContent = links;
+  document.getElementById("dashes").textContent = dashes;
+  document.getElementById("tells").textContent = found.length;
+  const v = document.getElementById("verdict");
+  const fl = document.getElementById("flags");
+  if (!txt) { v.textContent = "READY TO AUDIT"; v.className = "verdict"; fl.innerHTML = ""; return; }
+  if (found.length === 0) {
+    v.textContent = "PASS - READY FOR 9 AM GATE";
+    v.className = "verdict pass";
+    fl.innerHTML = "<div class='ok-item'>Zero bot tells detected. Still read aloud once before sending.</div>";
+  } else {
+    v.textContent = "FIX (" + found.length + " FLAGS)";
+    v.className = "verdict fail";
+    fl.innerHTML = found.map(f => "<div class='flag-item'>- " + f + "</div>").join("");
+  }
+}
+document.getElementById("run").onclick = audit;
+draftEl.addEventListener("input", audit);
+document.getElementById("loadBad").onclick = () => {
+  draftEl.value = "Hi Jordan,\n\nHope this finds you well! I saw your impressive growth at Northstar Logistics.\n\nWe help teams unlock seamless AI transformation with agentic workflows. Open to a quick 15-minute chat? https://calendly.com/example";
+  audit();
+};
+document.getElementById("loadGood").onclick = () => {
+  draftEl.value = "Jordan,\n\nNoticed Northstar posted three enterprise AE roles in Toronto this month without adding an SDR.\n\nWe build outbound pipelines for B2B sales teams. [Insert your verified client result in one plain sentence, no added claims.]\n\nWorth sending a 2-minute breakdown?\n\nAlex";
+  audit();
+};
+</script>
+</body>
+</html>

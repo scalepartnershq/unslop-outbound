@@ -1,0 +1,25 @@
+UNSLOP OUTBOUND READER KIT v1
+=============================
+By Alexander Ford (@alexanderfordx) / Scale Partners Inc (https://thescalepartners.ai)
+
+START HERE (3 MINUTES)
+----------------------
+1. Audit what you already send:
+   Double-click Email-Audit-Lab.html to open it offline in your browser.
+   Paste the last cold email your team or AI agent sent. Fix every red flag.
+
+2. Load the rules into your AI agent:
+   Copy the full contents of SALES-DESK-v1.md into your agent's custom
+   instructions or project files (or install sales-desk/SKILL.md).
+
+3. Fix your offer before fixing your copy:
+   Open Offer-And-Dossier-Templates.md and complete the 4-line Boring Outcome
+   worksheet. Remove "AI" from your buyer-facing subject lines and Touch 1.
+
+4. Protect your 9:00 AM to 11:00 AM human closing block:
+   - 9:00 - 9:15 AM: Edit and approve up to 25 overnight drafts.
+   - 9:15 - 10:45 AM: Live calls, gatekeepers, 10-minute discovery.
+   - 10:45 - 11:00 AM: Confirm calendar-accepted next dates and log call notes.
+
+5. Never send autonomously:
+   Every batch passes the 10 binary checks in SALES-DESK-v1.md before send.
